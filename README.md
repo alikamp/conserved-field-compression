@@ -2,7 +2,7 @@
 
 **Lossy compression that keeps the physics exact.**
 
-> **Paper:** *Codec-Agnostic Exact Conservation in Lossy Scientific Data Compression* - Submitted to IWBDR-6, the 6th International Workshop on Big Data Reduction at IEEE BigData 2026.
+> **Paper:** *Codec-Agnostic Exact Conservation in Lossy Scientific Data Compression* - Accepted to IWBDR-6, the 6th International Workshop on Big Data Reduction at IEEE BigData 2026.
 > > **Support this work:** I'm raising travel funds to present it at IEEE BigData 2026 in Phoenix (Dec 14–17), you can [sponsor me on GitHub](https://github.com/sponsors/alikamp). Thanks in advance.
 
 Lossy compressors keep every value within an error bound, but totals like mass and energy quietly drift, and the drift grows the harder you compress. This project adds a closed-form layer that makes those totals **exact** after decompression, for **two stored numbers per field**, with any compressor and without changing its pointwise error bound.

@@ -2,15 +2,19 @@
 
 **Lossy compression that keeps the physics exact.**
 
-> **Paper:** *Codec-Agnostic Exact Conservation in Lossy Scientific Data Compression* - Accepted to IWBDR-6, the 6th International Workshop on Big Data Reduction at IEEE BigData 2026.
-> > **Support this work:** I'm raising travel funds to present it at IEEE BigData 2026 in Phoenix (Dec 14–17), you can [sponsor me on GitHub](https://github.com/sponsors/alikamp). Thanks in advance.
+> **Paper:** [*Codec-Agnostic Exact Conservation in Lossy Scientific Data Compression*](paper/IWBDR26_Parks_Burtscher.pdf), Alika Parks and Martin Burtscher. Peer-reviewed and accepted at IWBDR-6, the 6th International Workshop on Big Data Reduction, at IEEE BigData 2026. To appear in the IEEE proceedings.
+>
+> **Presenting in person** in Phoenix, Dec 14–17. The work, conference details and ways to support the trip are at **[hapaart.com/phoenix](https://hapaart.com/phoenix)**.
 
 Lossy compressors keep every value within an error bound, but totals like mass and energy quietly drift, and the drift grows the harder you compress. This project adds a closed-form layer that makes those totals **exact** after decompression, for **two stored numbers per field**, with any compressor and without changing its pointwise error bound.
 
 - **Up to 9 orders of magnitude less drift.** On NYX cosmology data compressed 1,304× with SZ3, energy drift drops from 3.1×10⁻³ to 2.3×10⁻¹².
+- **Beats tightening the bound.** On NYX with PFPL, the layer gives 47.3× compression with energy error 4.7×10⁻⁹. Tightening the error bound without the layer only reaches 4.0×10⁻⁷, and drops the ratio to 7.4×.
 - **Works with any codec.** Validated with ZFP and SZ3 on CPU, and with PFPL and SLEEK on GPU.
 - **Real data.** SDRBench climate (CESM), weather (Hurricane ISABEL) and cosmology (NYX) fields, from 1D line-outs to full 3D.
-- **Nearly free.** 16 bytes per field. The ratio cost is 0–15% from a 10% bound tightening, and often zero.
+- **Nearly free.** 16 bytes per field. Usually no ratio cost with ZFP and SLEEK, and 3–15% with SZ3 and PFPL.
+- **Never costs quality.** Applied to the same reconstruction, the correction never lowers PSNR (+0 to +0.086 dB across 12 tests), because it removes the mean error.
+- **Keeps the physics downstream.** On NYX, the error of the mean-flow (k = 0) mode of the velocity power spectrum drops from about 10 to 3×10⁻⁵, and total spectral power is exact by Parseval's theorem.
 - **Fast.** With SLEEK on an RTX 4090, compression runs at about 350 GB/s and decompression at about 190 GB/s with mass and energy both conserved.
 - **Proven.** Exactness and error-bound guarantees are derived in closed form in the paper.
 
@@ -54,10 +58,7 @@ Ideas, questions and collaborations are welcome. Open an issue or reach out.
 
 ---
 
-## Where it started: ZFP+ and the standalone codec
----
-
-## Dive in: ZFP+ (`zfp_plus.py`)
+## Where it started: ZFP+ (`zfp_plus.py`)
 
 Compress with ZFP, then solve in closed form for the single scale factor
 that makes the reconstruction's total energy equal the original's, and store
@@ -185,14 +186,15 @@ drive the instability. Stabilizing 3D in-loop compression would require
 constraining those higher moments (regularized-LBM territory), a separate and
 larger method than a conservation layer.
 
-3D + a field-local stabilizer (KPBM) — the boundary, pushed back. The 3D per-node restore alone only delays divergence (above). Pairing it with a shear-gated dissipation term (KPBM) closes that gap: at ZFP tol 3e-4, where plain BGK compressed-in-loop crashes at step 2106, the stabilized run survives the full 2500 steps and tracks the true (uncompressed) flow to ~3.5%. Sphere at Re=200, D3Q19, error measured against the α=0 uncompressed reference:
+**3D + a field-local stabilizer (KPBM) — the boundary, pushed back.** The 3D per-node restore alone only delays divergence (above). Pairing it with a shear-gated dissipation term (KPBM) closes that gap: at ZFP tol 3e-4, where plain BGK compressed-in-loop crashes at step 2106, the stabilized run survives the full 2500 steps and tracks the true (uncompressed) flow to ~3.5%. Sphere at Re=200, D3Q19, error measured against the α=0 uncompressed reference:
 
-config	result	err vs. true flow
-BGK (α=0), compressed	crash @2106	—
-KPBM α=0.10	stable	3.50%
-KPBM α=0.25	stable	3.47%
-KPBM α=0.50	stable	3.74%
-uniform viscosity (matched avg.)	stable	4.46%
+| config | result | err vs. true flow |
+|:--|:--|---:|
+| BGK (α=0), compressed | crash @2106 | — |
+| KPBM α=0.10 | stable | 3.50% |
+| KPBM α=0.25 | stable | 3.47% |
+| KPBM α=0.50 | stable | 3.74% |
+| uniform viscosity (matched avg.) | stable | 4.46% |
 
 **1D wave equation — exact joint conservation for storage (`wave1d.py`).**
 When a field and its time-derivative `(u, u_t)` are compressed as one record,
@@ -214,10 +216,24 @@ hardware*; the 3D limit is characterized above rather than glossed.
 
 ## Paper
 
-A short methods draft is in [`paper/`](paper/):
-[PDF](paper/conserved_field_compression_paper.pdf) ·
-[LaTeX source](paper/conserved_field_compression_paper.tex). Draft, not yet
-submitted.
+**[Codec-Agnostic Exact Conservation in Lossy Scientific Data Compression](paper/IWBDR26_Parks_Burtscher.pdf)**
+Alika Parks and Martin Burtscher. IWBDR-6, IEEE International Conference on Big Data (BigData 2026), Phoenix, AZ, December 2026.
+
+The paper covers the method, its exactness and error-bound guarantees, results with four codecs on three SDRBench datasets, the comparison against tightening the bound, and the reconstruction-quality and power-spectrum analyses.
+
+```bibtex
+@inproceedings{parks2026codec,
+  author    = {Parks, Alika and Burtscher, Martin},
+  title     = {Codec-Agnostic Exact Conservation in Lossy Scientific Data Compression},
+  booktitle = {2026 IEEE International Conference on Big Data (BigData)},
+  series    = {6th International Workshop on Big Data Reduction (IWBDR-6)},
+  year      = {2026}
+}
+```
+
+© 2026 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works. The PDF here is the accepted manuscript; the final version will be available in IEEE Xplore.
+
+The earlier methods draft that started the project is kept in [`paper/`](paper/conserved_field_compression_paper.pdf) for reference.
 
 ## Install
 
@@ -245,12 +261,14 @@ own dependencies).
 
 ## Roadmap
 
-- Conserve **multiple** invariants at once (energy + mass → a 2-parameter
-  affine solve; energy + momentum → constrained least squares).
-- **Attention-gated** correction: confine the rescale to smooth regions to
-  protect ZFP's pointwise bound inside features.
-- Wrap **SZ** as an additional backend; compare on SDRBench.
-- Validate on real CFD / cosmology snapshots.
+Done: mass + energy together, weighted invariants, SZ3/PFPL/SLEEK backends, SDRBench validation (all in the paper).
+
+Next:
+- **In-loop conservation** for simulation checkpoints and in-situ compression, building on the LBM and KPBM results above.
+- **GPU encode-time check**: fuse the correction, bound check and recompression fallback into one CUDA kernel.
+- **Drop-in packaging**: a pip release, an HDF5 filter and a LibPressio plugin.
+- **Domain validation** with climate, cosmology and fusion groups on their own analyses.
+- **Attention-gated** correction: confine the rescale to smooth regions to protect the pointwise bound inside features.
 
 ## License
 
@@ -258,4 +276,6 @@ Apache License 2.0 — see [LICENSE](LICENSE).
 
 ## Author
 
-Alika Parks · [github.com/alikamp](https://github.com/alikamp)
+Alika Parks · [github.com/alikamp](https://github.com/alikamp) · [hapaart.com/phoenix](https://hapaart.com/phoenix)
+
+Co-author: Martin Burtscher (Texas State University)

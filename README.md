@@ -2,7 +2,7 @@
 
 **Lossy compression that keeps the physics exact.**
 
-> **Paper:** [*Codec-Agnostic Exact Conservation in Lossy Scientific Data Compression*](paper/IWBDR26_Parks_Burtscher.pdf), Alika Parks and Martin Burtscher. Peer-reviewed and accepted at IWBDR-6, the 6th International Workshop on Big Data Reduction, at IEEE BigData 2026. To appear in the IEEE proceedings.
+> **Paper:** [*Codec-Agnostic Exact Conservation in Lossy Scientific Data Compression*](paper/IWBDR26_Parks_Burtscher.pdf). Peer-reviewed and accepted at IWBDR-6, the 6th International Workshop on Big Data Reduction, at IEEE BigData 2026. To appear in the IEEE proceedings.
 >
 > **Presenting in person** in Phoenix, Dec 14–17. The work, conference details and ways to support the trip are at **[hapaart.com/phoenix](https://hapaart.com/phoenix)**.
 

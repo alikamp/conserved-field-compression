@@ -219,7 +219,7 @@ hardware*; the 3D limit is characterized above rather than glossed.
 **[Codec-Agnostic Exact Conservation in Lossy Scientific Data Compression](paper/IWBDR26_Parks_Burtscher.pdf)**
 Alika Parks and Martin Burtscher. IWBDR-6, IEEE International Conference on Big Data (BigData 2026), Phoenix, AZ, December 2026.
 
-The paper covers the method, its exactness and error-bound guarantees, results with four codecs on three SDRBench datasets, the comparison against tightening the bound, and the reconstruction-quality and power-spectrum analyses.
+The paper covers the method, its exactness and error-bound guarantees, results with four codecs on three SDRBench datasets, the comparison against tightening the bound, and what the conserved quantities mean physically for each dataset. The PSNR and power-spectrum results above come from additional analyses run during the review and go beyond the 6-page paper.
 
 ```bibtex
 @inproceedings{parks2026codec,
